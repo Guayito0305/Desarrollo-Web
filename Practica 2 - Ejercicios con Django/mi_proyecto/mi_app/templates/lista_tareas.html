@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Lista de Tareas</title>
+</head>
+<body>
+    <h1>Mis Tareas</h1>
+    <p>
+        Usuario: {{ user.username }} |
+        <a href="{% url 'crear_tarea' %}">Crear tarea</a> |
+        <form method="post" action="{% url 'logout' %}" style="display:inline">
+            {% csrf_token %}
+            <button type="submit">Cerrar sesión</button>
+        </form>
+    </p>
+    <ul>
+    {% for tarea in tareas %}
+        <li>{{ tarea.titulo }} - {% if tarea.completada %}Completada{% else %}Pendiente{% endif %}</li>
+    {% empty %}
+        <li>No hay tareas aún.</li>
+    {% endfor %}
+    </ul>
+</body>
+</html>

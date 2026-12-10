@@ -1,0 +1,24 @@
+# Entornos virtuales
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.pyc
+
+# Django
+db.sqlite3
+media/
+
+# Datos locales / privados
+.env
+CREDENCIALES_PRUEBA.txt
+
+# Editores y herramientas
+.vscode/
+.idea/
+.claude/
+
+# Archivos temporales de Word
+~$*
