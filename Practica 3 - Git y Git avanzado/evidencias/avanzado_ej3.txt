@@ -1,0 +1,211 @@
+
+==================== git_avanzado · Ejercicio 3 — Simular Git Flow completo ====================
+
+$ git init -b main
+Initialized empty Git repository in ~/practica3/gitflow-completo/.git/
+
+$ echo "# Sistema de reportes" > README.md
+
+$ git add README.md
+
+$ git commit -m "docs: agrega README inicial"
+[main (root-commit) 5782317] docs: agrega README inicial
+ 1 file changed, 1 insertion(+)
+ create mode 100644 README.md
+
+$ git switch -c develop
+Switched to a new branch 'develop'
+
+# 2. Feature desde develop
+
+$ git switch -c feature/exportar-pdf
+Switched to a new branch 'feature/exportar-pdf'
+
+$ printf 'def exportar_pdf(datos):\n    return f"PDF con {len(datos)} filas"\n' > exportar.py
+
+$ git add exportar.py
+
+$ git commit -m "feat(reportes): agrega exportación a PDF"
+[feature/exportar-pdf 71d72da] feat(reportes): agrega exportación a PDF
+ 1 file changed, 2 insertions(+)
+ create mode 100644 exportar.py
+
+$ git switch develop
+Switched to branch 'develop'
+
+$ git merge --no-ff --no-edit feature/exportar-pdf
+Merge made by the 'ort' strategy.
+ exportar.py | 2 ++
+ 1 file changed, 2 insertions(+)
+ create mode 100644 exportar.py
+
+$ git branch -d feature/exportar-pdf
+Deleted branch feature/exportar-pdf (was 71d72da).
+
+# 3. Release con fix de última hora
+
+$ git switch -c release/1.1.0
+Switched to a new branch 'release/1.1.0'
+
+$ echo "1.1.0" > VERSION
+
+$ git add VERSION
+
+$ git commit -m "chore(release): prepara versión 1.1.0"
+[release/1.1.0 cf71972] chore(release): prepara versión 1.1.0
+ 1 file changed, 1 insertion(+)
+ create mode 100644 VERSION
+
+$ printf 'def exportar_pdf(datos):\n    datos = datos or []\n    return f"PDF con {len(datos)} filas"\n' > exportar.py
+
+$ git add exportar.py
+
+$ git commit -m "fix(reportes): acepta datos vacíos al exportar"
+[release/1.1.0 5faff91] fix(reportes): acepta datos vacíos al exportar
+ 1 file changed, 1 insertion(+)
+
+# 4. Cerrar la release en main (tag v1.1.0) y en develop
+
+$ git switch main
+Switched to branch 'main'
+
+$ git merge --no-ff --no-edit release/1.1.0
+Merge made by the 'ort' strategy.
+ VERSION     | 1 +
+ exportar.py | 3 +++
+ 2 files changed, 4 insertions(+)
+ create mode 100644 VERSION
+ create mode 100644 exportar.py
+
+$ git tag -a v1.1.0 -m "Release 1.1.0"
+
+$ git switch develop
+Switched to branch 'develop'
+
+$ git merge --no-ff --no-edit release/1.1.0
+Merge made by the 'ort' strategy.
+ VERSION     | 1 +
+ exportar.py | 1 +
+ 2 files changed, 2 insertions(+)
+ create mode 100644 VERSION
+
+$ git branch -d release/1.1.0
+Deleted branch release/1.1.0 (was 5faff91).
+
+# Trabajo nuevo en develop que todavía NO debe ir a producción
+
+$ git switch -c feature/graficas
+Switched to a new branch 'feature/graficas'
+
+$ echo 'def grafica(): pass  # en desarrollo' > graficas.py
+
+$ git add graficas.py
+
+$ git commit -m "feat(reportes): agrega gráficas (en desarrollo)"
+[feature/graficas 191192d] feat(reportes): agrega gráficas (en desarrollo)
+ 1 file changed, 1 insertion(+)
+ create mode 100644 graficas.py
+
+$ git switch develop
+Switched to branch 'develop'
+
+$ git merge --no-ff --no-edit feature/graficas
+Merge made by the 'ort' strategy.
+ graficas.py | 1 +
+ 1 file changed, 1 insertion(+)
+ create mode 100644 graficas.py
+
+$ git branch -d feature/graficas
+Deleted branch feature/graficas (was 191192d).
+
+# 5. Hotfix desde el TAG v1.1.0 (no desde develop)
+
+$ git switch -c hotfix/prod-crash v1.1.0
+Switched to a new branch 'hotfix/prod-crash'
+
+$ printf 'def exportar_pdf(datos):\n    datos = datos or []\n    if not isinstance(datos, list):\n        datos = list(datos)\n    return f"PDF con {len(datos)} filas"\n' > exportar.py
+
+$ git add exportar.py
+
+$ git commit -m "fix(reportes): evita crash al exportar datos que no son lista"
+[hotfix/prod-crash fa3aecb] fix(reportes): evita crash al exportar datos que no son lista
+ 1 file changed, 2 insertions(+)
+
+$ echo "1.1.1" > VERSION
+
+$ git add VERSION
+
+$ git commit -m "chore(release): sube versión a 1.1.1"
+[hotfix/prod-crash 2bc39a6] chore(release): sube versión a 1.1.1
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+$ git switch main
+Switched to branch 'main'
+
+$ git merge --no-ff --no-edit hotfix/prod-crash
+Merge made by the 'ort' strategy.
+ VERSION     | 2 +-
+ exportar.py | 2 ++
+ 2 files changed, 3 insertions(+), 1 deletion(-)
+
+$ git tag -a v1.1.1 -m "Hotfix 1.1.1"
+
+$ git switch develop
+Switched to branch 'develop'
+
+$ git merge --no-ff --no-edit hotfix/prod-crash
+Merge made by the 'ort' strategy.
+ VERSION     | 2 +-
+ exportar.py | 2 ++
+ 2 files changed, 3 insertions(+), 1 deletion(-)
+
+$ git status --short
+
+$ git branch -d hotfix/prod-crash
+Deleted branch hotfix/prod-crash (was 2bc39a6).
+
+# 6. Verificar topología y contenido de cada versión
+
+$ git log --graph --all --oneline --decorate
+*   47a1272 (HEAD -> develop) Merge branch 'hotfix/prod-crash' into develop
+|\  
+* \   c78035f Merge branch 'feature/graficas' into develop
+|\ \  
+| * | 191192d feat(reportes): agrega gráficas (en desarrollo)
+|/ /  
+* |   fb2277f Merge branch 'release/1.1.0' into develop
+|\ \  
+| | | *   5d19b10 (tag: v1.1.1, main) Merge branch 'hotfix/prod-crash'
+| | | |\  
+| | | |/  
+| | |/|   
+| | * | 2bc39a6 chore(release): sube versión a 1.1.1
+| | * | fa3aecb fix(reportes): evita crash al exportar datos que no son lista
+| | |/  
+| | *   ca8e270 (tag: v1.1.0) Merge branch 'release/1.1.0'
+| | |\  
+| | |/  
+| |/|   
+| * | 5faff91 fix(reportes): acepta datos vacíos al exportar
+| * | cf71972 chore(release): prepara versión 1.1.0
+|/ /  
+* |   64e3616 Merge branch 'feature/exportar-pdf' into develop
+|\ \  
+| |/  
+|/|   
+| * 71d72da feat(reportes): agrega exportación a PDF
+|/  
+* 5782317 docs: agrega README inicial
+
+$ git tag -l
+v1.1.0
+v1.1.1
+
+$ git show v1.1.1:graficas.py
+fatal: path 'graficas.py' exists on disk, but not in 'v1.1.1'
+
+$ git show develop:graficas.py
+def grafica(): pass  # en desarrollo
+
+$ git show v1.1.1:VERSION
+1.1.1

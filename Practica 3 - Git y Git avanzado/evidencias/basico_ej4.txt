@@ -1,0 +1,140 @@
+
+==================== curso_git · Ejercicio 4 — Recuperación de errores ====================
+
+$ git init -b main
+Initialized empty Git repository in ~/practica3/recuperacion-errores/.git/
+
+$ echo "v1" > archivo.txt
+
+$ git add archivo.txt
+
+$ git commit -m "Commit 1"
+[main (root-commit) befb8da] Commit 1
+ 1 file changed, 1 insertion(+)
+ create mode 100644 archivo.txt
+
+$ echo "v2" > archivo.txt
+
+$ git add archivo.txt
+
+$ git commit -m "Commit 2"
+[main 02d1d63] Commit 2
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+$ echo "v3" > archivo.txt
+
+$ git add archivo.txt
+
+$ git commit -m "Commit 3 (problemático)"
+[main 9a2b347] Commit 3 (problemático)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+# A) --soft
+
+$ git switch -c demo-soft
+Switched to a new branch 'demo-soft'
+
+$ git reset --soft HEAD~1
+
+$ git status --short
+M  archivo.txt
+
+$ git log --oneline
+02d1d63 Commit 2
+befb8da Commit 1
+
+$ git reset --hard -q
+
+# B) mixed (default)
+
+$ git switch main
+Switched to branch 'main'
+
+$ git switch -c demo-mixed
+Switched to a new branch 'demo-mixed'
+
+$ git reset HEAD~1
+Unstaged changes after reset:
+M	archivo.txt
+
+$ git status --short
+ M archivo.txt
+
+$ git log --oneline
+02d1d63 Commit 2
+befb8da Commit 1
+
+$ git reset --hard -q
+
+# C) --hard
+
+$ git switch main
+Switched to branch 'main'
+
+$ git switch -c demo-hard
+Switched to a new branch 'demo-hard'
+
+$ git reset --hard HEAD~1
+HEAD is now at 02d1d63 Commit 2
+
+$ git status --short
+
+$ git log --oneline
+02d1d63 Commit 2
+befb8da Commit 1
+
+# Revert
+
+$ git switch main
+Switched to branch 'main'
+
+$ git revert HEAD --no-edit
+[main 6f713f3] Revert "Commit 3 (problemático)"
+ Date: Thu Dec 10 17:27:05 2026 -0600
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+$ git log --oneline
+6f713f3 Revert "Commit 3 (problemático)"
+9a2b347 Commit 3 (problemático)
+02d1d63 Commit 2
+befb8da Commit 1
+
+# Pérdida accidental y recuperación con reflog
+
+$ git reset --hard HEAD~1
+HEAD is now at 9a2b347 Commit 3 (problemático)
+
+$ git log --oneline
+9a2b347 Commit 3 (problemático)
+02d1d63 Commit 2
+befb8da Commit 1
+
+$ git reflog
+9a2b347 HEAD@{0}: reset: moving to HEAD~1
+6f713f3 HEAD@{1}: revert: Revert "Commit 3 (problemático)"
+9a2b347 HEAD@{2}: checkout: moving from demo-hard to main
+02d1d63 HEAD@{3}: reset: moving to HEAD~1
+9a2b347 HEAD@{4}: checkout: moving from main to demo-hard
+9a2b347 HEAD@{5}: checkout: moving from demo-mixed to main
+02d1d63 HEAD@{6}: reset: moving to HEAD
+02d1d63 HEAD@{7}: reset: moving to HEAD~1
+9a2b347 HEAD@{8}: checkout: moving from main to demo-mixed
+9a2b347 HEAD@{9}: checkout: moving from demo-soft to main
+02d1d63 HEAD@{10}: reset: moving to HEAD
+02d1d63 HEAD@{11}: reset: moving to HEAD~1
+9a2b347 HEAD@{12}: checkout: moving from main to demo-soft
+9a2b347 HEAD@{13}: commit: Commit 3 (problemático)
+02d1d63 HEAD@{14}: commit: Commit 2
+befb8da HEAD@{15}: commit (initial): Commit 1
+
+$ LOST_COMMIT=$(git reflog | grep 'Revert' | head -1 | cut -d' ' -f1); echo $LOST_COMMIT
+6f713f3
+
+$ git switch -c recuperado "$LOST_COMMIT"
+Switched to a new branch 'recuperado'
+
+$ git log --oneline -1
+6f713f3 Revert "Commit 3 (problemático)"
+
+$ cat archivo.txt
+v2

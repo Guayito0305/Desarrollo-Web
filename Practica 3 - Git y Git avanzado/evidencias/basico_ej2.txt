@@ -1,0 +1,119 @@
+
+==================== curso_git · Ejercicio 2 — Colaboración con un repositorio propio ====================
+
+$ git init --bare -b main mi-repo-practica.git
+Initialized empty Git repository in ~/practica3/mi-repo-practica.git/
+
+$ git clone mi-repo-practica.git mi-repo-practica
+Cloning into 'mi-repo-practica'...
+warning: You appear to have cloned an empty repository.
+done.
+
+$ git switch -c feature/diego-vicente
+Switched to a new branch 'feature/diego-vicente'
+
+$ cat > mi-perfil.md << 'EOF'
+# Diego Eduardo Vicente Cadena
+
+## Información personal
+- Nombre: Diego Eduardo Vicente Cadena
+- Carrera: Ingeniería en Sistemas Computacionales
+- Tecnologías: Python, Django, Git
+EOF
+
+$ git add mi-perfil.md
+
+$ git commit -m "Añade perfil de Diego Vicente"
+[feature/diego-vicente (root-commit) d6c8a44] Añade perfil de Diego Vicente
+ 1 file changed, 6 insertions(+)
+ create mode 100644 mi-perfil.md
+
+$ git push -u origin feature/diego-vicente
+To ~/practica3/mi-repo-practica.git
+ * [new branch]      feature/diego-vicente -> feature/diego-vicente
+branch 'feature/diego-vicente' set up to track 'origin/feature/diego-vicente'.
+
+$ git switch -c feature/contacto-email
+Switched to a new branch 'feature/contacto-email'
+
+$ echo "Contacto: diego@ejemplo.com" >> mi-perfil.md
+
+$ git add mi-perfil.md
+
+$ git commit -m "Añade email de contacto"
+[feature/contacto-email e6d190a] Añade email de contacto
+ 1 file changed, 1 insertion(+)
+
+$ git switch feature/diego-vicente
+Switched to branch 'feature/diego-vicente'
+Your branch is up to date with 'origin/feature/diego-vicente'.
+
+$ git switch -c feature/contacto-telefono
+Switched to a new branch 'feature/contacto-telefono'
+
+$ echo "Contacto: +52 961 000 0000" >> mi-perfil.md
+
+$ git add mi-perfil.md
+
+$ git commit -m "Añade teléfono de contacto"
+[feature/contacto-telefono 303d198] Añade teléfono de contacto
+ 1 file changed, 1 insertion(+)
+
+$ git switch feature/diego-vicente
+Switched to branch 'feature/diego-vicente'
+Your branch is up to date with 'origin/feature/diego-vicente'.
+
+$ git merge feature/contacto-email --no-edit
+Updating d6c8a44..e6d190a
+Fast-forward
+ mi-perfil.md | 1 +
+ 1 file changed, 1 insertion(+)
+
+$ git merge feature/contacto-telefono --no-edit
+Auto-merging mi-perfil.md
+CONFLICT (content): Merge conflict in mi-perfil.md
+Automatic merge failed; fix conflicts and then commit the result.
+
+$ git status --short
+UU mi-perfil.md
+
+$ cat mi-perfil.md
+# Diego Eduardo Vicente Cadena
+
+## Información personal
+- Nombre: Diego Eduardo Vicente Cadena
+- Carrera: Ingeniería en Sistemas Computacionales
+- Tecnologías: Python, Django, Git
+<<<<<<< HEAD
+Contacto: diego@ejemplo.com
+=======
+Contacto: +52 961 000 0000
+>>>>>>> feature/contacto-telefono
+
+$ cat > mi-perfil.md << 'EOF'
+# Diego Eduardo Vicente Cadena
+
+## Información personal
+- Nombre: Diego Eduardo Vicente Cadena
+- Carrera: Ingeniería en Sistemas Computacionales
+- Tecnologías: Python, Django, Git
+Contacto: diego@ejemplo.com
+Teléfono: +52 961 000 0000
+EOF
+
+$ git add mi-perfil.md
+
+$ git commit -m "Resuelve conflicto de información de contacto"
+[feature/diego-vicente fd565b9] Resuelve conflicto de información de contacto
+
+$ git push
+To ~/practica3/mi-repo-practica.git
+   d6c8a44..fd565b9  feature/diego-vicente -> feature/diego-vicente
+
+$ git log --oneline --graph --all
+*   fd565b9 Resuelve conflicto de información de contacto
+|\  
+| * 303d198 Añade teléfono de contacto
+* | e6d190a Añade email de contacto
+|/  
+* d6c8a44 Añade perfil de Diego Vicente

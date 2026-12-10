@@ -1,0 +1,100 @@
+
+==================== curso_git · Ejercicio 5 — Flujo tipo Git Flow (introducción) ====================
+
+$ git init -b main
+Initialized empty Git repository in ~/practica3/proyecto-gitflow/.git/
+
+$ echo "# Proyecto Git Flow" > README.md
+
+$ git add README.md
+
+$ git commit -m "Commit inicial del proyecto"
+[main (root-commit) b417dd1] Commit inicial del proyecto
+ 1 file changed, 1 insertion(+)
+ create mode 100644 README.md
+
+$ git switch -c develop
+Switched to a new branch 'develop'
+
+$ git switch -c feature/sistema-usuarios
+Switched to a new branch 'feature/sistema-usuarios'
+
+$ mkdir src
+
+$ echo "class Usuario { constructor(nombre) { this.nombre = nombre; } }" > src/usuario.js
+
+$ git add src/usuario.js
+
+$ git commit -m "Añade clase Usuario"
+[feature/sistema-usuarios 45c5efe] Añade clase Usuario
+ 1 file changed, 1 insertion(+)
+ create mode 100644 src/usuario.js
+
+$ git switch develop
+Switched to branch 'develop'
+
+$ git merge feature/sistema-usuarios --no-ff --no-edit
+Merge made by the 'ort' strategy.
+ src/usuario.js | 1 +
+ 1 file changed, 1 insertion(+)
+ create mode 100644 src/usuario.js
+
+$ git branch -d feature/sistema-usuarios
+Deleted branch feature/sistema-usuarios (was 45c5efe).
+
+$ git switch -c release/v1.1.0
+Switched to a new branch 'release/v1.1.0'
+
+$ echo "1.1.0" > VERSION
+
+$ git add VERSION
+
+$ git commit -m "Prepara release v1.1.0"
+[release/v1.1.0 a9b7ecb] Prepara release v1.1.0
+ 1 file changed, 1 insertion(+)
+ create mode 100644 VERSION
+
+$ git switch main
+Switched to branch 'main'
+
+$ git merge release/v1.1.0 --no-ff --no-edit
+Merge made by the 'ort' strategy.
+ VERSION        | 1 +
+ src/usuario.js | 1 +
+ 2 files changed, 2 insertions(+)
+ create mode 100644 VERSION
+ create mode 100644 src/usuario.js
+
+$ git tag -a v1.1.0 -m "Release v1.1.0"
+
+$ git switch develop
+Switched to branch 'develop'
+
+$ git merge release/v1.1.0 --no-ff --no-edit
+Merge made by the 'ort' strategy.
+ VERSION | 1 +
+ 1 file changed, 1 insertion(+)
+ create mode 100644 VERSION
+
+$ git branch -d release/v1.1.0
+Deleted branch release/v1.1.0 (was a9b7ecb).
+
+$ git log --graph --all --oneline --decorate
+*   8763f96 (HEAD -> develop) Merge branch 'release/v1.1.0' into develop
+|\  
+| | *   9bb9926 (tag: v1.1.0, main) Merge branch 'release/v1.1.0'
+| | |\  
+| | |/  
+| |/|   
+| * | a9b7ecb Prepara release v1.1.0
+|/ /  
+* |   d2f11a8 Merge branch 'feature/sistema-usuarios' into develop
+|\ \  
+| |/  
+|/|   
+| * 45c5efe Añade clase Usuario
+|/  
+* b417dd1 Commit inicial del proyecto
+
+$ git tag -l
+v1.1.0

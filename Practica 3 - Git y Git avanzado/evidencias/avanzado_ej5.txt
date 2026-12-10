@@ -1,0 +1,105 @@
+
+==================== git_avanzado · Ejercicio 5 — Backport con cherry-pick ====================
+
+$ git init -b main
+Initialized empty Git repository in ~/practica3/backport-cherry-pick/.git/
+
+$ printf 'def login(usuario, clave):\n    return usuario == "admin" and clave == "1234"\n' > auth.py
+
+$ git add auth.py
+
+$ git commit -m "feat(auth): agrega login básico"
+[main (root-commit) ebd91e2] feat(auth): agrega login básico
+ 1 file changed, 2 insertions(+)
+ create mode 100644 auth.py
+
+$ echo "# App" > README.md
+
+$ git add README.md
+
+$ git commit -m "docs: agrega README"
+[main 2c0e3a6] docs: agrega README
+ 1 file changed, 1 insertion(+)
+ create mode 100644 README.md
+
+$ printf 'def perfil(usuario):\n    return {"usuario": usuario}\n' > perfil.py
+
+$ git add perfil.py
+
+$ git commit -m "feat(perfil): agrega perfil de usuario"
+[main 3255482] feat(perfil): agrega perfil de usuario
+ 1 file changed, 2 insertions(+)
+ create mode 100644 perfil.py
+
+$ git tag -a v1.0.0 -m "Release 1.0.0"
+
+# 2. Rama de soporte de la versión 1.x desde el tag
+
+$ git switch -c release/1.x v1.0.0
+Switched to a new branch 'release/1.x'
+
+$ git switch main
+Switched to branch 'main'
+
+# Trabajo nuevo en main que NO debe llegar a 1.x
+
+$ printf 'def notificaciones():\n    return []\n' > notificaciones.py
+
+$ git add notificaciones.py
+
+$ git commit -m "feat(notificaciones): agrega notificaciones"
+[main 650ffee] feat(notificaciones): agrega notificaciones
+ 1 file changed, 2 insertions(+)
+ create mode 100644 notificaciones.py
+
+# 3. Fix de seguridad en main
+
+$ printf 'import hmac\n\n\ndef login(usuario, clave):\n    return usuario == "admin" and hmac.compare_digest(clave, "1234")\n' > auth.py
+
+$ git add auth.py
+
+$ git commit -m "fix(auth): compara contraseñas en tiempo constante"
+[main e8d209d] fix(auth): compara contraseñas en tiempo constante
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+$ FIX=$(git rev-parse --short HEAD); echo $FIX
+e8d209d
+
+# 4. Llevar SOLO ese commit a release/1.x
+
+$ git switch release/1.x
+Switched to branch 'release/1.x'
+
+$ git cherry-pick -x "$FIX"
+[release/1.x d28dd0f] fix(auth): compara contraseñas en tiempo constante
+ Date: Thu Dec 10 17:27:17 2026 -0600
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+$ git tag -a v1.0.1 -m "Release 1.0.1: fix de seguridad en login"
+
+# 5. Verificación
+
+$ git log --graph --all --oneline --decorate
+* d28dd0f (HEAD -> release/1.x, tag: v1.0.1) fix(auth): compara contraseñas en tiempo constante
+| * e8d209d (main) fix(auth): compara contraseñas en tiempo constante
+| * 650ffee feat(notificaciones): agrega notificaciones
+|/  
+* 3255482 (tag: v1.0.0) feat(perfil): agrega perfil de usuario
+* 2c0e3a6 docs: agrega README
+* ebd91e2 feat(auth): agrega login básico
+
+$ git show v1.0.1:auth.py
+import hmac
+
+
+def login(usuario, clave):
+    return usuario == "admin" and hmac.compare_digest(clave, "1234")
+
+$ git show v1.0.1:notificaciones.py
+fatal: path 'notificaciones.py' does not exist in 'v1.0.1'
+
+$ git log -1 --format=%B v1.0.1
+fix(auth): compara contraseñas en tiempo constante
+
+(cherry picked from commit e8d209db70412f43f83be4be7c21cfcfb47f5e91)
+

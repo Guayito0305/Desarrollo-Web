@@ -1,0 +1,245 @@
+
+==================== curso_git · Ejercicio 3 — Historial y navegación ====================
+
+$ git init -b main
+Initialized empty Git repository in ~/practica3/proyecto-historial/.git/
+
+$ echo "# Proyecto de Historial" > README.md
+
+$ git add README.md
+
+$ git commit -q -m "Commit 1: Añade README inicial"
+
+$ mkdir src
+
+$ echo "console.log('Hola mundo');" > src/main.js
+
+$ git add src/main.js
+
+$ git commit -q -m "Commit 2: Añade archivo principal"
+
+$ echo "function saludar() { return 'Hola'; }" >> src/main.js
+
+$ git add src/main.js
+
+$ git commit -q -m "Commit 3: Añade función saludar"
+
+$ echo "body { margin: 0; }" > src/styles.css
+
+$ git add src/styles.css
+
+$ git commit -q -m "Commit 4: Añade estilos CSS"
+
+$ echo "## Instalación" >> README.md
+
+$ git add README.md
+
+$ git commit -q -m "Commit 5: Actualiza documentación"
+
+$ mkdir tests
+
+$ echo "// Tests placeholder" > tests/main.test.js
+
+$ git add tests/main.test.js
+
+$ git commit -q -m "Commit 6: Añade estructura de tests"
+
+$ echo "function despedir() { return 'Adiós'; }" >> src/main.js
+
+$ git add src/main.js
+
+$ git commit -q -m "Commit 7: Añade función despedir"
+
+$ echo ".container { width: 100%; }" >> src/styles.css
+
+$ git add src/styles.css
+
+$ git commit -q -m "Commit 8: Mejora estilos CSS"
+
+$ echo "## Uso" >> README.md
+
+$ git add README.md
+
+$ git commit -q -m "Commit 9: Añade sección de uso"
+
+$ echo "module.exports = { saludar, despedir };" >> src/main.js
+
+$ git add src/main.js
+
+$ git commit -q -m "Commit 10: Añade exports"
+
+$ git log --oneline
+42d606e Commit 10: Añade exports
+26856ca Commit 9: Añade sección de uso
+99e5325 Commit 8: Mejora estilos CSS
+e8e7070 Commit 7: Añade función despedir
+1edd617 Commit 6: Añade estructura de tests
+a727ab1 Commit 5: Actualiza documentación
+06cef7b Commit 4: Añade estilos CSS
+e43a3d2 Commit 3: Añade función saludar
+81d1804 Commit 2: Añade archivo principal
+2d3658a Commit 1: Añade README inicial
+
+$ git log --graph --all --oneline
+* 42d606e Commit 10: Añade exports
+* 26856ca Commit 9: Añade sección de uso
+* 99e5325 Commit 8: Mejora estilos CSS
+* e8e7070 Commit 7: Añade función despedir
+* 1edd617 Commit 6: Añade estructura de tests
+* a727ab1 Commit 5: Actualiza documentación
+* 06cef7b Commit 4: Añade estilos CSS
+* e43a3d2 Commit 3: Añade función saludar
+* 81d1804 Commit 2: Añade archivo principal
+* 2d3658a Commit 1: Añade README inicial
+
+$ git log --author="Diego" --oneline
+42d606e Commit 10: Añade exports
+26856ca Commit 9: Añade sección de uso
+99e5325 Commit 8: Mejora estilos CSS
+e8e7070 Commit 7: Añade función despedir
+1edd617 Commit 6: Añade estructura de tests
+a727ab1 Commit 5: Actualiza documentación
+06cef7b Commit 4: Añade estilos CSS
+e43a3d2 Commit 3: Añade función saludar
+81d1804 Commit 2: Añade archivo principal
+2d3658a Commit 1: Añade README inicial
+
+$ git log --stat -2
+commit 42d606edbad5062c85b5950bfd0ab0daefe69896
+Author: Diego Eduardo Vicente Cadena <jrlp0391@gmail.com>
+Date:   Thu Dec 10 17:27:00 2026 -0600
+
+    Commit 10: Añade exports
+
+ src/main.js | 1 +
+ 1 file changed, 1 insertion(+)
+
+commit 26856ca9fc9ef17c4b5184f2ecb7e2524dc76988
+Author: Diego Eduardo Vicente Cadena <jrlp0391@gmail.com>
+Date:   Thu Dec 10 17:27:00 2026 -0600
+
+    Commit 9: Añade sección de uso
+
+ README.md | 1 +
+ 1 file changed, 1 insertion(+)
+
+$ git log -p -1
+commit 42d606edbad5062c85b5950bfd0ab0daefe69896
+Author: Diego Eduardo Vicente Cadena <jrlp0391@gmail.com>
+Date:   Thu Dec 10 17:27:00 2026 -0600
+
+    Commit 10: Añade exports
+
+diff --git a/src/main.js b/src/main.js
+index 6d8d4e5..42bd885 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -1,3 +1,4 @@
+ console.log('Hola mundo');
+ function saludar() { return 'Hola'; }
+ function despedir() { return 'Adiós'; }
++module.exports = { saludar, despedir };
+
+$ git checkout HEAD~5
+Note: switching to 'HEAD~5'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at a727ab1 Commit 5: Actualiza documentación
+
+$ git log --oneline -n 3
+a727ab1 Commit 5: Actualiza documentación
+06cef7b Commit 4: Añade estilos CSS
+e43a3d2 Commit 3: Añade función saludar
+
+$ git switch main
+Previous HEAD position was a727ab1 Commit 5: Actualiza documentación
+Switched to branch 'main'
+
+$ COMMIT_HASH=$(git log --oneline | sed -n '7p' | cut -d' ' -f1); echo $COMMIT_HASH
+06cef7b
+
+$ git switch -c rama-desde-commit7 "$COMMIT_HASH"
+Switched to a new branch 'rama-desde-commit7'
+
+$ git log --oneline -n 3
+06cef7b Commit 4: Añade estilos CSS
+e43a3d2 Commit 3: Añade función saludar
+81d1804 Commit 2: Añade archivo principal
+
+$ git switch main
+Switched to branch 'main'
+
+$ git diff HEAD~3
+diff --git a/README.md b/README.md
+index 482d40a..4131a57 100644
+--- a/README.md
++++ b/README.md
+@@ -1,2 +1,3 @@
+ # Proyecto de Historial
+ ## Instalación
++## Uso
+diff --git a/src/main.js b/src/main.js
+index 6d8d4e5..42bd885 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -1,3 +1,4 @@
+ console.log('Hola mundo');
+ function saludar() { return 'Hola'; }
+ function despedir() { return 'Adiós'; }
++module.exports = { saludar, despedir };
+diff --git a/src/styles.css b/src/styles.css
+index bc406f0..f1e0113 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -1 +1,2 @@
+ body { margin: 0; }
++.container { width: 100%; }
+
+$ git diff HEAD~5 HEAD~2
+diff --git a/src/main.js b/src/main.js
+index ca0ba46..6d8d4e5 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -1,2 +1,3 @@
+ console.log('Hola mundo');
+ function saludar() { return 'Hola'; }
++function despedir() { return 'Adiós'; }
+diff --git a/src/styles.css b/src/styles.css
+index bc406f0..f1e0113 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -1 +1,2 @@
+ body { margin: 0; }
++.container { width: 100%; }
+diff --git a/tests/main.test.js b/tests/main.test.js
+new file mode 100644
+index 0000000..852cf61
+--- /dev/null
++++ b/tests/main.test.js
+@@ -0,0 +1 @@
++// Tests placeholder
+
+$ git diff --stat HEAD~3
+ README.md      | 1 +
+ src/main.js    | 1 +
+ src/styles.css | 1 +
+ 3 files changed, 3 insertions(+)
+
+$ git diff --name-only HEAD~3
+README.md
+src/main.js
+src/styles.css

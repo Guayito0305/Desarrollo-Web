@@ -1,0 +1,69 @@
+
+==================== curso_git · Ejercicio 1 — Flujo completo básico ====================
+
+$ git init -b main
+Initialized empty Git repository in ~/practica3/tienda-online/.git/
+
+$ echo "<!DOCTYPE html>" > index.html
+
+$ echo "<html><head><title>Tienda Online</title></head>" >> index.html
+
+$ echo "<body><h1>Bienvenido a nuestra tienda</h1></body></html>" >> index.html
+
+$ echo "body { font-family: Arial; }" > style.css
+
+$ echo "h1 { color: blue; }" >> style.css
+
+$ echo "console.log('Tienda online cargada');" > script.js
+
+$ git add index.html
+
+$ git commit -m "Añade estructura HTML básica"
+[main (root-commit) 6906126] Añade estructura HTML básica
+ 1 file changed, 3 insertions(+)
+ create mode 100644 index.html
+
+$ git add style.css
+
+$ git commit -m "Añade estilos CSS básicos"
+[main ea5b558] Añade estilos CSS básicos
+ 1 file changed, 2 insertions(+)
+ create mode 100644 style.css
+
+$ git add script.js
+
+$ git commit -m "Añade funcionalidad JavaScript"
+[main 0566e0e] Añade funcionalidad JavaScript
+ 1 file changed, 1 insertion(+)
+ create mode 100644 script.js
+
+$ git switch -c mejoras-ui
+Switched to a new branch 'mejoras-ui'
+
+$ echo "h1 { color: #2c3e50; text-align: center; }" >> style.css
+
+$ echo ".container { max-width: 1200px; margin: 0 auto; }" >> style.css
+
+$ git add style.css
+
+$ git commit -m "Mejora estilos de la interfaz de usuario"
+[mejoras-ui e4f78a0] Mejora estilos de la interfaz de usuario
+ 1 file changed, 2 insertions(+)
+
+$ git switch main
+Switched to branch 'main'
+
+$ git merge mejoras-ui
+Updating 0566e0e..e4f78a0
+Fast-forward
+ style.css | 2 ++
+ 1 file changed, 2 insertions(+)
+
+$ git branch -d mejoras-ui
+Deleted branch mejoras-ui (was e4f78a0).
+
+$ git log --oneline --graph
+* e4f78a0 Mejora estilos de la interfaz de usuario
+* 0566e0e Añade funcionalidad JavaScript
+* ea5b558 Añade estilos CSS básicos
+* 6906126 Añade estructura HTML básica

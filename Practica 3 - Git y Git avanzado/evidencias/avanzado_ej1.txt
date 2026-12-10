@@ -1,0 +1,180 @@
+
+==================== git_avanzado · Ejercicio 1 — Commits atómicos con git add -p ====================
+
+$ git init -b main
+Initialized empty Git repository in ~/practica3/practica-commits/.git/
+
+$ cat > calculadora.py << 'EOF'
+def sumar(a, b):
+    """Retorna la suam de a y b."""
+    return a + b
+
+
+def restar(a, b):
+    """Retorna la resta de a menos b."""
+    return a - b
+EOF
+
+$ git add calculadora.py
+
+$ git commit -m "feat: agrega funciones sumar y restar"
+[main (root-commit) 719c1a4] feat: agrega funciones sumar y restar
+ 1 file changed, 8 insertions(+)
+ create mode 100644 calculadora.py
+
+$ cat > calculadora.py << 'EOF'
+def sumar(a, b):
+    """Retorna la suma de a y b."""
+    return a + b
+
+
+def restar(a, b):
+    """Retorna la resta de a menos b."""
+    return a - b
+
+
+def multiplicar(a, b):
+    """Retorna el producto de a y b."""
+    return a * b
+EOF
+
+$ git diff
+diff --git a/calculadora.py b/calculadora.py
+index 047fd25..353c434 100644
+--- a/calculadora.py
++++ b/calculadora.py
+@@ -1,8 +1,13 @@
+ def sumar(a, b):
+-    """Retorna la suam de a y b."""
++    """Retorna la suma de a y b."""
+     return a + b
+ 
+ 
+ def restar(a, b):
+     """Retorna la resta de a menos b."""
+     return a - b
++
++
++def multiplicar(a, b):
++    """Retorna el producto de a y b."""
++    return a * b
+
+# git add -p: "s" parte el hunk, "y" al typo y "n" a multiplicar
+
+$ printf 's\ny\nn\n' | git add -p calculadora.py
+diff --git a/calculadora.py b/calculadora.py
+index 047fd25..353c434 100644
+--- a/calculadora.py
++++ b/calculadora.py
+@@ -1,8 +1,13 @@
+ def sumar(a, b):
+-    """Retorna la suam de a y b."""
++    """Retorna la suma de a y b."""
+     return a + b
+ 
+ 
+ def restar(a, b):
+     """Retorna la resta de a menos b."""
+     return a - b
++
++
++def multiplicar(a, b):
++    """Retorna el producto de a y b."""
++    return a * b
+(1/1) Stage this hunk [y,n,q,a,d,s,e,p,P,?]? Split into 2 hunks.
+@@ -1,8 +1,8 @@
+ def sumar(a, b):
+-    """Retorna la suam de a y b."""
++    """Retorna la suma de a y b."""
+     return a + b
+ 
+ 
+ def restar(a, b):
+     """Retorna la resta de a menos b."""
+     return a - b
+(1/2) Stage this hunk [y,n,q,a,d,k,K,j,J,g,/,e,p,P,?]? @@ -3,6 +3,11 @@
+     return a + b
+ 
+ 
+ def restar(a, b):
+     """Retorna la resta de a menos b."""
+     return a - b
++
++
++def multiplicar(a, b):
++    """Retorna el producto de a y b."""
++    return a * b
+(2/2) Stage this hunk [y,n,q,a,d,K,J,g,/,e,p,P,?]? 
+
+$ git status --short
+MM calculadora.py
+
+$ git commit -m "docs: corrige typo en docstring de sumar"
+[main e4f5b7d] docs: corrige typo en docstring de sumar
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+$ git add calculadora.py
+
+$ git commit -m "feat: agrega función multiplicar"
+[main 47525f9] feat: agrega función multiplicar
+ 1 file changed, 5 insertions(+)
+
+$ git log -p
+commit 47525f9c9816d1752335e9047def1089c24fd7fb
+Author: Diego Eduardo Vicente Cadena <jrlp0391@gmail.com>
+Date:   Thu Dec 10 17:27:47 2026 -0600
+
+    feat: agrega función multiplicar
+
+diff --git a/calculadora.py b/calculadora.py
+index ca0499a..353c434 100644
+--- a/calculadora.py
++++ b/calculadora.py
+@@ -6,3 +6,8 @@ def sumar(a, b):
+ def restar(a, b):
+     """Retorna la resta de a menos b."""
+     return a - b
++
++
++def multiplicar(a, b):
++    """Retorna el producto de a y b."""
++    return a * b
+
+commit e4f5b7d1dec20544ea9939c8b9a67121f917688c
+Author: Diego Eduardo Vicente Cadena <jrlp0391@gmail.com>
+Date:   Thu Dec 10 17:27:47 2026 -0600
+
+    docs: corrige typo en docstring de sumar
+
+diff --git a/calculadora.py b/calculadora.py
+index 047fd25..ca0499a 100644
+--- a/calculadora.py
++++ b/calculadora.py
+@@ -1,5 +1,5 @@
+ def sumar(a, b):
+-    """Retorna la suam de a y b."""
++    """Retorna la suma de a y b."""
+     return a + b
+ 
+ 
+
+commit 719c1a46a3e4170a0e8268f7dc64954cee3bfc76
+Author: Diego Eduardo Vicente Cadena <jrlp0391@gmail.com>
+Date:   Thu Dec 10 17:27:46 2026 -0600
+
+    feat: agrega funciones sumar y restar
+
+diff --git a/calculadora.py b/calculadora.py
+new file mode 100644
+index 0000000..047fd25
+--- /dev/null
++++ b/calculadora.py
+@@ -0,0 +1,8 @@
++def sumar(a, b):
++    """Retorna la suam de a y b."""
++    return a + b
++
++
++def restar(a, b):
++    """Retorna la resta de a menos b."""
++    return a - b

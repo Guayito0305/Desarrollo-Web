@@ -1,0 +1,334 @@
+
+==================== git_avanzado · Práctica tutorial paso a paso ====================
+
+# Parte 1 — Preparar el terreno
+
+$ git init -b main
+Initialized empty Git repository in ~/practica3/practica-tienda/.git/
+
+$ git config user.name "Diego Eduardo Vicente Cadena"
+
+$ mkdir -p .git/hooks
+
+$ cp "~/curso-python/git_avanzado/ejemplos/hooks/commit-msg" .git/hooks/commit-msg
+
+$ cp "~/curso-python/git_avanzado/ejemplos/hooks/pre-push" .git/hooks/pre-push
+
+$ chmod +x .git/hooks/commit-msg .git/hooks/pre-push
+
+$ ls -l .git/hooks/commit-msg .git/hooks/pre-push
+-rwxr-xr-x 1 Caden 197609 1303 Dec 10 17:27 .git/hooks/commit-msg
+-rwxr-xr-x 1 Caden 197609 1066 Dec 10 17:27 .git/hooks/pre-push
+
+# Parte 2 — Primer commit y prueba del hook commit-msg
+
+$ echo "# Tienda Online" > README.md
+
+$ git add README.md
+
+$ git commit -m "documentacion sin formato correcto"
+❌ El mensaje de commit no sigue Conventional Commits.
+
+   Recibido: documentacion sin formato correcto
+
+   Formato esperado: <tipo>(<scope opcional>): <descripción>
+   Tipos válidos: feat fix docs style refactor perf test build ci chore revert
+
+   Ejemplo: feat(auth): agrega login con Google OAuth
+
+$ git commit -m "docs: agrega README inicial"
+[main (root-commit) 45ba8e8] docs: agrega README inicial
+ 1 file changed, 1 insertion(+)
+ create mode 100644 README.md
+
+$ git log --oneline
+45ba8e8 docs: agrega README inicial
+
+# Parte 3 — Commits atómicos con git add -p
+
+$ cat > carrito.py << 'EOF'
+def agregar_item(carrito, item):
+    carrito.append(item)
+    return carrito
+EOF
+
+$ git add carrito.py
+
+$ git commit -m "feat(carrito): agrega función para añadir items"
+[main e1a77d8] feat(carrito): agrega función para añadir items
+ 1 file changed, 3 insertions(+)
+ create mode 100644 carrito.py
+
+$ cat > carrito.py << 'EOF'
+def agregar_item(carrito, item):
+    """Agrega un item al carrito y lo retorna."""
+    carrito.append(item)
+    return carrito
+
+
+def calcular_total(carrito):
+    return sum(item["precio"] for item in carrito)
+EOF
+
+$ git diff carrito.py
+diff --git a/carrito.py b/carrito.py
+index e6c020f..ef668a6 100644
+--- a/carrito.py
++++ b/carrito.py
+@@ -1,3 +1,8 @@
+ def agregar_item(carrito, item):
++    """Agrega un item al carrito y lo retorna."""
+     carrito.append(item)
+     return carrito
++
++
++def calcular_total(carrito):
++    return sum(item["precio"] for item in carrito)
+
+# Los dos cambios salen en un solo hunk: "s" lo parte, "y" al docstring, "n" a calcular_total
+
+$ printf 's\ny\nn\n' | git add -p carrito.py
+diff --git a/carrito.py b/carrito.py
+index e6c020f..ef668a6 100644
+--- a/carrito.py
++++ b/carrito.py
+@@ -1,3 +1,8 @@
+ def agregar_item(carrito, item):
++    """Agrega un item al carrito y lo retorna."""
+     carrito.append(item)
+     return carrito
++
++
++def calcular_total(carrito):
++    return sum(item["precio"] for item in carrito)
+(1/1) Stage this hunk [y,n,q,a,d,s,e,p,P,?]? Split into 2 hunks.
+@@ -1,3 +1,4 @@
+ def agregar_item(carrito, item):
++    """Agrega un item al carrito y lo retorna."""
+     carrito.append(item)
+     return carrito
+(1/2) Stage this hunk [y,n,q,a,d,k,K,j,J,g,/,e,p,P,?]? @@ -2,2 +3,6 @@
+     carrito.append(item)
+     return carrito
++
++
++def calcular_total(carrito):
++    return sum(item["precio"] for item in carrito)
+(2/2) Stage this hunk [y,n,q,a,d,K,J,g,/,e,p,P,?]? 
+
+$ git status
+On branch main
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+	modified:   carrito.py
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   carrito.py
+
+
+$ git commit -m "docs(carrito): documenta agregar_item"
+[main 7535832] docs(carrito): documenta agregar_item
+ 1 file changed, 1 insertion(+)
+
+$ git add carrito.py
+
+$ git commit -m "feat(carrito): agrega cálculo de total"
+[main 91c94f2] feat(carrito): agrega cálculo de total
+ 1 file changed, 4 insertions(+)
+
+$ git log -p -2
+commit 91c94f20a5e832c0f3e1d0809b1d9dd106ac6a49
+Author: Diego Eduardo Vicente Cadena <jrlp0391@gmail.com>
+Date:   Thu Dec 10 17:27:21 2026 -0600
+
+    feat(carrito): agrega cálculo de total
+
+diff --git a/carrito.py b/carrito.py
+index 2e21225..ef668a6 100644
+--- a/carrito.py
++++ b/carrito.py
+@@ -2,3 +2,7 @@ def agregar_item(carrito, item):
+     """Agrega un item al carrito y lo retorna."""
+     carrito.append(item)
+     return carrito
++
++
++def calcular_total(carrito):
++    return sum(item["precio"] for item in carrito)
+
+commit 7535832925d30064e343131420f7e89767d9be14
+Author: Diego Eduardo Vicente Cadena <jrlp0391@gmail.com>
+Date:   Thu Dec 10 17:27:21 2026 -0600
+
+    docs(carrito): documenta agregar_item
+
+diff --git a/carrito.py b/carrito.py
+index e6c020f..2e21225 100644
+--- a/carrito.py
++++ b/carrito.py
+@@ -1,3 +1,4 @@
+ def agregar_item(carrito, item):
++    """Agrega un item al carrito y lo retorna."""
+     carrito.append(item)
+     return carrito
+
+# Parte 4 — Feature branch y hook pre-push
+
+$ git switch -c mi-feature-nueva
+Switched to a new branch 'mi-feature-nueva'
+
+$ git push 2>&1 | head -5
+fatal: No configured push destination.
+Either specify the URL from the command-line or configure a remote repository using
+
+    git remote add <name> <url>
+
+
+# Sin remoto, git se detiene antes de ejecutar el hook. Se agrega un remoto local para probarlo:
+
+$ git init --bare -q ../practica-tienda-remoto.git
+
+$ git remote add origin ../practica-tienda-remoto.git
+
+$ git push -u origin mi-feature-nueva
+❌ El nombre de rama 'mi-feature-nueva' no sigue la convención.
+
+   Formato esperado: <tipo>/<descripcion-en-kebab-case>
+   Tipos válidos: feature fix hotfix release chore docs refactor spike experiment
+
+   Ejemplo: feature/PROJ-482-login-google-oauth
+error: failed to push some refs to '../practica-tienda-remoto.git'
+
+$ git branch -m feature/checkout-descuentos
+
+$ cat > descuentos.py << 'EOF'
+def aplicar_descuento(total, porcentaje):
+    return total * (1 - porcentaje / 100)
+EOF
+
+$ git add descuentos.py
+
+$ git commit -m "feat(checkout): agrega cálculo de descuentos"
+[feature/checkout-descuentos f907aef] feat(checkout): agrega cálculo de descuentos
+ 1 file changed, 2 insertions(+)
+ create mode 100644 descuentos.py
+
+$ git push -u origin feature/checkout-descuentos
+To ../practica-tienda-remoto.git
+ * [new branch]      feature/checkout-descuentos -> feature/checkout-descuentos
+branch 'feature/checkout-descuentos' set up to track 'origin/feature/checkout-descuentos'.
+
+# Parte 5 — Integrar la feature (estilo GitHub Flow)
+
+$ git switch main
+Switched to branch 'main'
+
+$ git merge --no-ff --no-edit feature/checkout-descuentos
+Merge made by the 'ort' strategy.
+ descuentos.py | 2 ++
+ 1 file changed, 2 insertions(+)
+ create mode 100644 descuentos.py
+
+$ git branch -d feature/checkout-descuentos
+Deleted branch feature/checkout-descuentos (was f907aef).
+
+$ git log --graph --oneline
+*   11ffcfe Merge branch 'feature/checkout-descuentos'
+|\  
+| * f907aef feat(checkout): agrega cálculo de descuentos
+|/  
+* 91c94f2 feat(carrito): agrega cálculo de total
+* 7535832 docs(carrito): documenta agregar_item
+* e1a77d8 feat(carrito): agrega función para añadir items
+* 45ba8e8 docs: agrega README inicial
+
+# Parte 6 — Release taggeada (SemVer)
+
+$ git tag -a v1.0.0 -m "Release 1.0.0: carrito y checkout con descuentos"
+
+# Parte 7 — Feature que NO debe salir todavía
+
+$ git switch -c feature/reportes-avanzados
+Switched to a new branch 'feature/reportes-avanzados'
+
+$ echo "def reporte_mensual(): pass" > reportes.py
+
+$ git add reportes.py
+
+$ git commit -m "feat(reportes): wip de reportes mensuales, incompleto"
+[feature/reportes-avanzados 04b0b04] feat(reportes): wip de reportes mensuales, incompleto
+ 1 file changed, 1 insertion(+)
+ create mode 100644 reportes.py
+
+# Parte 8 — Hotfix desde el TAG
+
+$ git switch main
+Switched to branch 'main'
+
+$ git switch -c hotfix/carrito-vacio v1.0.0
+Switched to a new branch 'hotfix/carrito-vacio'
+
+$ cat > carrito.py << 'EOF'
+def agregar_item(carrito, item):
+    """Agrega un item al carrito y lo retorna."""
+    carrito.append(item)
+    return carrito
+
+
+def calcular_total(carrito):
+    if not carrito:
+        return 0
+    return sum(item["precio"] for item in carrito)
+EOF
+
+$ git add carrito.py
+
+$ git commit -m "fix(carrito): evita error cuando el carrito está vacío"
+[hotfix/carrito-vacio c9014d1] fix(carrito): evita error cuando el carrito está vacío
+ 1 file changed, 2 insertions(+)
+
+$ git switch main
+Switched to branch 'main'
+
+$ git merge --no-ff --no-edit hotfix/carrito-vacio
+Merge made by the 'ort' strategy.
+ carrito.py | 2 ++
+ 1 file changed, 2 insertions(+)
+
+$ git tag -a v1.0.1 -m "Hotfix 1.0.1: corrige crash con carrito vacío"
+
+$ git branch -d hotfix/carrito-vacio
+Deleted branch hotfix/carrito-vacio (was c9014d1).
+
+$ git show v1.0.1:reportes.py 2>&1
+fatal: path 'reportes.py' does not exist in 'v1.0.1'
+
+$ git show feature/reportes-avanzados:reportes.py
+def reporte_mensual(): pass
+
+$ git show v1.0.1:carrito.py | grep "if not carrito"
+    if not carrito:
+
+# Cierre
+
+$ git log --graph --oneline --all
+*   844234f Merge branch 'hotfix/carrito-vacio'
+|\  
+| * c9014d1 fix(carrito): evita error cuando el carrito está vacío
+|/  
+| * 04b0b04 feat(reportes): wip de reportes mensuales, incompleto
+|/  
+*   11ffcfe Merge branch 'feature/checkout-descuentos'
+|\  
+| * f907aef feat(checkout): agrega cálculo de descuentos
+|/  
+* 91c94f2 feat(carrito): agrega cálculo de total
+* 7535832 docs(carrito): documenta agregar_item
+* e1a77d8 feat(carrito): agrega función para añadir items
+* 45ba8e8 docs: agrega README inicial
+
+$ git tag -l
+v1.0.0
+v1.0.1
