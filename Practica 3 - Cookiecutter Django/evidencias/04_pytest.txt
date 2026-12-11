@@ -1,0 +1,62 @@
+$ docker compose -f docker-compose.local.yml run --rm django pytest
+ Container practica_cookiecutter_local_postgres Running 
+ Container practica_cookiecutter_local_mailpit Running 
+ Container practica_cookiecutter-django-run-5c46ebb9f4ec Creating 
+ Container practica_cookiecutter-django-run-5c46ebb9f4ec Created 
+wait-for-it: waiting 30 seconds for postgres:5432
+wait-for-it: postgres:5432 is available after 0 seconds
+PostgreSQL is available
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0 -- /opt/venv/bin/python
+cachedir: .pytest_cache
+django: version: 6.0.11, settings: config.settings.test (from option)
+rootdir: /app
+configfile: pyproject.toml
+plugins: sugar-1.1.1, django-4.14.0, anyio-4.16.0, platformdirs-4.14.10, Faker-40.69.0
+collecting ... collected 30 items
+
+practica_cookiecutter/users/tests/api/test_openapi.py::test_api_docs_accessible_by_admin PASSED [  3%]
+practica_cookiecutter/users/tests/api/test_openapi.py::test_api_docs_not_accessible_by_anonymous_users PASSED [  6%]
+practica_cookiecutter/users/tests/api/test_openapi.py::test_api_schema_generated_successfully PASSED [ 10%]
+practica_cookiecutter/users/tests/api/test_urls.py::test_user_detail PASSED [ 13%]
+practica_cookiecutter/users/tests/api/test_views.py::TestUserViewSet::test_get_queryset PASSED [ 16%]
+practica_cookiecutter/users/tests/api/test_views.py::TestUserViewSet::test_me PASSED [ 20%]
+practica_cookiecutter/users/tests/test_admin.py::TestUserAdmin::test_changelist PASSED [ 23%]
+practica_cookiecutter/users/tests/test_admin.py::TestUserAdmin::test_search PASSED [ 26%]
+practica_cookiecutter/users/tests/test_admin.py::TestUserAdmin::test_add PASSED [ 30%]
+practica_cookiecutter/users/tests/test_admin.py::TestUserAdmin::test_view_user PASSED [ 33%]
+practica_cookiecutter/users/tests/test_admin.py::TestUserAdmin::test_allauth_login PASSED [ 36%]
+practica_cookiecutter/users/tests/test_forms.py::TestUserAdminCreationForm::test_username_validation_error_msg PASSED [ 40%]
+practica_cookiecutter/users/tests/test_models.py::test_user_get_absolute_url PASSED [ 43%]
+practica_cookiecutter/users/tests/test_urls.py::test_detail PASSED       [ 46%]
+practica_cookiecutter/users/tests/test_views.py::TestUserUpdateView::test_get_success_url PASSED [ 50%]
+practica_cookiecutter/users/tests/test_views.py::TestUserUpdateView::test_get_object PASSED [ 53%]
+practica_cookiecutter/users/tests/test_views.py::TestUserUpdateView::test_form_valid PASSED [ 56%]
+practica_cookiecutter/users/tests/test_views.py::TestUserRedirectView::test_get_redirect_url PASSED [ 60%]
+practica_cookiecutter/users/tests/test_views.py::TestUserDetailView::test_authenticated PASSED [ 63%]
+practica_cookiecutter/users/tests/test_views.py::TestUserDetailView::test_not_authenticated PASSED [ 66%]
+practica_cookiecutter/users/tests/api/test_urls.py::test_user_list PASSED [ 70%]
+practica_cookiecutter/users/tests/api/test_urls.py::test_user_me PASSED  [ 73%]
+practica_cookiecutter/users/tests/test_urls.py::test_update PASSED       [ 76%]
+practica_cookiecutter/users/tests/test_urls.py::test_redirect PASSED     [ 80%]
+tests/test_merge_production_dotenvs_in_dotenv.py::test_merge[input_contents0-] PASSED [ 83%]
+tests/test_merge_production_dotenvs_in_dotenv.py::test_merge[input_contents1-\n] PASSED [ 86%]
+tests/test_merge_production_dotenvs_in_dotenv.py::test_merge[input_contents2-JANE=doe\n] PASSED [ 90%]
+tests/test_merge_production_dotenvs_in_dotenv.py::test_merge[input_contents3-SEP=true\nAR=ator\n] PASSED [ 93%]
+tests/test_merge_production_dotenvs_in_dotenv.py::test_merge[input_contents4-A=0\nB=1\nC=2\n] PASSED [ 96%]
+tests/test_merge_production_dotenvs_in_dotenv.py::test_merge[input_contents5-X=x\n\nY=y\nZ=z\n\n] PASSED [100%]
+
+=============================== warnings summary ===============================
+practica_cookiecutter/users/tests/api/test_openapi.py::test_api_docs_accessible_by_admin
+practica_cookiecutter/users/tests/api/test_openapi.py::test_api_docs_not_accessible_by_anonymous_users
+practica_cookiecutter/users/tests/api/test_openapi.py::test_api_schema_generated_successfully
+practica_cookiecutter/users/tests/test_admin.py::TestUserAdmin::test_changelist
+practica_cookiecutter/users/tests/test_admin.py::TestUserAdmin::test_search
+practica_cookiecutter/users/tests/test_admin.py::TestUserAdmin::test_add
+practica_cookiecutter/users/tests/test_admin.py::TestUserAdmin::test_view_user
+  /opt/venv/lib/python3.14/site-packages/django/core/handlers/base.py:62: UserWarning: No directory at: /app/staticfiles/
+    mw_instance = middleware(adapted_handler)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 30 passed, 7 warnings in 6.69s ========================
+exit=0

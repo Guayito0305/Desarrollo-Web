@@ -1,0 +1,7 @@
+# PostgreSQL
+# ------------------------------------------------------------------------------
+POSTGRES_HOST=postgres
+POSTGRES_PORT=5432
+POSTGRES_DB=practica_cookiecutter
+POSTGRES_USER=MTIPvRuFyTzcJZgwFkJYhMxDHJtWaGni
+POSTGRES_PASSWORD=WM946DMVKuOXsdaA7xt4lf4w95tWZk37pl47ZpwjH3cK6ZJp897GhSUUFkoiWi5P

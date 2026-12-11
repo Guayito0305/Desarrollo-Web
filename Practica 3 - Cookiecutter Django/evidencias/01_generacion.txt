@@ -1,0 +1,12 @@
+$ cookiecutter --version
+Cookiecutter 2.7.1
+
+$ cookiecutter https://github.com/cookiecutter/cookiecutter-django --no-input project_name="Practica Cookiecutter" ... (ver tabla de respuestas)
+sha256:bcb2c11da8c3c1d3cf054c34d72bae0eb94c477c29215155154c70c33ad07f3a
+Using CPython 3.14.2 interpreter at: /usr/local/bin/python3.14
+Resolved 50 packages in 839ms
+Using CPython 3.14.2 interpreter at: /usr/local/bin/python3.14
+Resolved 129 packages in 1.44s
+Installing python dependencies using uv...
+Setup complete!
+ [SUCCESS]: Project initialized, keep up the good work!

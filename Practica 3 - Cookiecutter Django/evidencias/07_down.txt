@@ -1,0 +1,15 @@
+$ docker compose -f docker-compose.local.yml down
+ Container practica_cookiecutter_local_django Stopping 
+ Container practica_cookiecutter_local_django Stopped 
+ Container practica_cookiecutter_local_django Removing 
+ Container practica_cookiecutter_local_django Removed 
+ Container practica_cookiecutter_local_postgres Stopping 
+ Container practica_cookiecutter_local_mailpit Stopping 
+ Container practica_cookiecutter_local_postgres Stopped 
+ Container practica_cookiecutter_local_postgres Removing 
+ Container practica_cookiecutter_local_postgres Removed 
+ Container practica_cookiecutter_local_mailpit Stopped 
+ Container practica_cookiecutter_local_mailpit Removing 
+ Container practica_cookiecutter_local_mailpit Removed 
+ Network practica_cookiecutter_default Removing 
+ Network practica_cookiecutter_default Removed 

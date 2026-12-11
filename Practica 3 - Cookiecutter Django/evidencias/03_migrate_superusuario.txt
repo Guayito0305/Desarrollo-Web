@@ -1,0 +1,28 @@
+$ docker compose -f docker-compose.local.yml ps
+NAME                                   IMAGE                                       COMMAND                  SERVICE    CREATED          STATUS                    PORTS
+practica_cookiecutter_local_django     practica_cookiecutter_local_django          "/entrypoint /start"     django     32 seconds ago   Up 30 seconds             0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+practica_cookiecutter_local_mailpit    docker.io/axllent/mailpit:latest            "/mailpit"               mailpit    33 seconds ago   Up 30 seconds (healthy)   0.0.0.0:8025->8025/tcp, [::]:8025->8025/tcp
+practica_cookiecutter_local_postgres   practica_cookiecutter_production_postgres   "docker-entrypoint.s…"   postgres   33 seconds ago   Up 31 seconds             5432/tcp
+
+$ docker compose -f docker-compose.local.yml run --rm django python manage.py migrate
+ Container practica_cookiecutter_local_mailpit Running 
+ Container practica_cookiecutter_local_postgres Running 
+ Container practica_cookiecutter-django-run-bbbb4e5b3ced Creating 
+ Container practica_cookiecutter-django-run-bbbb4e5b3ced Created 
+wait-for-it: waiting 30 seconds for postgres:5432
+wait-for-it: postgres:5432 is available after 0 seconds
+PostgreSQL is available
+Operations to perform:
+  Apply all migrations: account, admin, auth, authtoken, contenttypes, mfa, sessions, sites, socialaccount, users
+Running migrations:
+  No migrations to apply.
+
+$ docker compose -f docker-compose.local.yml run --rm -e DJANGO_SUPERUSER_USERNAME=admin -e DJANGO_SUPERUSER_EMAIL=admin@example.com -e DJANGO_SUPERUSER_PASSWORD=******** django python manage.py createsuperuser --noinput
+ Container practica_cookiecutter_local_postgres Running 
+ Container practica_cookiecutter_local_mailpit Running 
+ Container practica_cookiecutter-django-run-c2a159bdffbf Creating 
+ Container practica_cookiecutter-django-run-c2a159bdffbf Created 
+wait-for-it: waiting 30 seconds for postgres:5432
+wait-for-it: postgres:5432 is available after 0 seconds
+PostgreSQL is available
+Superuser created successfully.

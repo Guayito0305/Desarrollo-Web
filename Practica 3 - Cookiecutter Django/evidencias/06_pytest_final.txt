@@ -1,0 +1,38 @@
+$ docker compose -f docker-compose.local.yml run --rm django pytest
+wait-for-it: waiting 30 seconds for postgres:5432
+wait-for-it: postgres:5432 is available after 0 seconds
+PostgreSQL is available
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+django: version: 6.0.11, settings: config.settings.test (from option)
+rootdir: /app
+configfile: pyproject.toml
+plugins: django-4.14.0, anyio-4.16.0, platformdirs-4.14.10, Faker-40.69.0
+collected 32 items
+
+practica_cookiecutter/catalogo/tests/test_models.py ..                   [  6%]
+practica_cookiecutter/users/tests/api/test_openapi.py ...                [ 15%]
+practica_cookiecutter/users/tests/api/test_urls.py .                     [ 18%]
+practica_cookiecutter/users/tests/api/test_views.py ..                   [ 25%]
+practica_cookiecutter/users/tests/test_admin.py .....                    [ 40%]
+practica_cookiecutter/users/tests/test_forms.py .                        [ 43%]
+practica_cookiecutter/users/tests/test_models.py .                       [ 46%]
+practica_cookiecutter/users/tests/test_urls.py .                         [ 50%]
+practica_cookiecutter/users/tests/test_views.py ......                   [ 68%]
+practica_cookiecutter/users/tests/api/test_urls.py ..                    [ 75%]
+practica_cookiecutter/users/tests/test_urls.py ..                        [ 81%]
+tests/test_merge_production_dotenvs_in_dotenv.py ......                  [100%]
+
+=============================== warnings summary ===============================
+practica_cookiecutter/users/tests/api/test_openapi.py::test_api_docs_accessible_by_admin
+practica_cookiecutter/users/tests/api/test_openapi.py::test_api_docs_not_accessible_by_anonymous_users
+practica_cookiecutter/users/tests/api/test_openapi.py::test_api_schema_generated_successfully
+practica_cookiecutter/users/tests/test_admin.py::TestUserAdmin::test_changelist
+practica_cookiecutter/users/tests/test_admin.py::TestUserAdmin::test_search
+practica_cookiecutter/users/tests/test_admin.py::TestUserAdmin::test_add
+practica_cookiecutter/users/tests/test_admin.py::TestUserAdmin::test_view_user
+  /opt/venv/lib/python3.14/site-packages/django/core/handlers/base.py:62: UserWarning: No directory at: /app/staticfiles/
+    mw_instance = middleware(adapted_handler)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 32 passed, 7 warnings in 5.51s ========================
